@@ -390,14 +390,24 @@ def draw_icon(draw, kind, x, y, s, color):
 
 
 def draw_defense(draw, kind, x, y, w, h, color):
-    """Small military silhouette inside a w x h box at (x, y)."""
+    """Large military silhouette inside a w x h box at (x, y). All
+    dimensions scale with the box so the figures read at bigger sizes."""
     if kind == "soldier":
-        # helmet, torso, rifle
-        draw.ellipse([x + 2, y, x + w - 2, y + 6], fill=color)
-        draw.line([(x + 1, y + 6), (x + w - 1, y + 6)], fill=color, width=2)
-        draw.polygon([(x + 3, y + 7), (x + w - 3, y + 7), (x + w - 1, y + h),
-                      (x + 1, y + h)], fill=color)
-        draw.line([(x + w - 4, y + 5), (x + w - 1, y + h - 1)], fill=color, width=2)
+        # helmet, torso, rifle — helmet height scales with the box
+        hh = max(7, h // 2)
+        draw.ellipse([x + 2, y, x + w - 2, y + hh], fill=color)
+        draw.line([(x + 1, y + hh), (x + w - 1, y + hh)], fill=color, width=2)
+        draw.polygon([(x + 3, y + hh + 1), (x + w - 3, y + hh + 1),
+                      (x + w - 5, y + h), (x + 5, y + h)], fill=color)
+        draw.line([(x + w - 4, y + hh - 1), (x + w - 1, y + h - 1)],
+                  fill=color, width=2)
+    elif kind == "rifle":
+        # rifle held diagonally, barrel to the top right, stock at the bottom
+        draw.line([(x + 2, y + h - 2), (x + w - 2, y + 2)], fill=color, width=3)
+        draw.polygon([(x + 1, y + h - 7), (x + 10, y + h - 7),
+                      (x + 7, y + h - 1), (x + 1, y + h - 1)], fill=color)
+        draw.line([(x + w // 2, y + h - 6), (x + w // 2 + 3, y + h - 1)],
+                  fill=color, width=2)
     elif kind == "jet":
         # delta-wing fighter flying right
         my = y + h // 2
@@ -420,15 +430,15 @@ def draw_defense(draw, kind, x, y, w, h, color):
         for wx in range(x + 6, x + w - 4, 8):
             draw.ellipse([wx, y + h - 3, wx + 3, y + h], fill=(30, 30, 30))
     elif kind == "missile":
-        # vertical rocket with fins and flame
+        # vertical rocket with fins and flame — wide body so it reads big
         mx = x + w // 2
-        draw.polygon([(mx, y), (mx - 4, y + 5), (mx + 4, y + 5)], fill=color)
-        draw.rectangle([mx - 4, y + 5, mx + 4, y + h - 5], fill=color)
-        draw.polygon([(mx - 4, y + h - 5), (mx - 8, y + h - 2),
-                      (mx - 4, y + h - 2)], fill=color)
-        draw.polygon([(mx + 4, y + h - 5), (mx + 8, y + h - 2),
-                      (mx + 4, y + h - 2)], fill=color)
-        draw.polygon([(mx - 2, y + h - 2), (mx + 2, y + h - 2), (mx, y + h)],
+        draw.polygon([(mx, y), (mx - 6, y + 6), (mx + 6, y + 6)], fill=color)
+        draw.rectangle([mx - 6, y + 6, mx + 6, y + h - 6], fill=color)
+        draw.polygon([(mx - 6, y + h - 6), (mx - 11, y + h - 2),
+                      (mx - 6, y + h - 2)], fill=color)
+        draw.polygon([(mx + 6, y + h - 6), (mx + 11, y + h - 2),
+                      (mx + 6, y + h - 2)], fill=color)
+        draw.polygon([(mx - 3, y + h - 2), (mx + 3, y + h - 2), (mx, y + h)],
                      fill=(255, 160, 40))
     elif kind == "shahed":
         # delta-wing flying wing, nose right
@@ -437,9 +447,12 @@ def draw_defense(draw, kind, x, y, w, h, color):
                       (x + 2, y + h - 1)], fill=color)
         draw.line([(x + 12, my - 4), (x + 12, my + 4)], fill=color, width=2)
     elif kind == "helmet":
-        draw.arc([x + 1, y + 2, x + w - 1, y + h - 4], 180, 360, fill=color, width=3)
-        draw.line([(x, y + h - 4), (x + w, y + h - 4)], fill=color, width=2)
-        draw.line([(x + w // 2, y + 2), (x + w // 2, y)], fill=color, width=2)
+        # filled dome so the helmet reads at a glance, plus brim and ridge
+        draw.pieslice([x + 1, y + 1, x + w - 1, y + h - 5], 180, 360,
+                      fill=color)
+        draw.line([(x, y + h - 5), (x + w, y + h - 5)], fill=color, width=3)
+        draw.line([(x + w // 2, y + 1), (x + w // 2, y - 1)], fill=color,
+                  width=2)
 
 
 def draw_globe(draw, cx, cy, r):
@@ -522,16 +535,16 @@ CARDS = [
 ]
 
 # defense figures per story card (headline -> figure kinds, drawn in the
-# free top band next to the card's icon)
+# free top band next to the card's icon, sized to fill the band)
 DEFENSE = {
     "Ukraine Under Drone Swarm": ["soldier", "shahed"],
-    "US Air Force Cloud Breached": ["jet"],
+    "US Air Force Cloud Breached": ["jet", "soldier"],
     "UK Reservists on Combat Alert": ["soldier", "tank"],
-    "Turkey Ratifies Mecca Pact": ["jet"],
-    "Kim Vows More Nuclear Arms": ["soldier", "missile"],
+    "Turkey Ratifies Mecca Pact": ["jet", "soldier"],
+    "Kim Vows More Nuclear Arms": ["soldier", "missile", "tank"],
     "Russian Sabotage Up 16%": ["soldier", "tank"],
     "Trump Softens NATO Wording": ["soldier", "jet"],
-    "24 States Back Ukraine Loan": ["helmet"],
+    "24 States Back Ukraine Loan": ["helmet", "rifle", "soldier"],
     "Estonia Air Alert": ["soldier", "jet"],
 }
 
@@ -669,17 +682,31 @@ def build():
         draw.text((cx + 36, cy + 9), region, font=f_reg, fill=accent)
         # icon, top right
         draw_icon(draw, icon, cx + w - 32, cy + 7, 24, accent)
-        # defense figures in the free top band, right-aligned before the icon
+        # defense figures fill the whole free top band between the region
+        # label and the icon: sized to the band, so no empty patch remains
         figs = DEFENSE.get(headline, [])
         if figs:
-            widths = {"soldier": 16, "jet": 52, "tank": 52, "missile": 16,
-                      "shahed": 52, "helmet": 22}
-            total = sum(widths[k] for k in figs) + 6 * (len(figs) - 1)
-            fx = cx + w - 37 - total
-            for k in figs:
-                fw = widths[k]
-                draw_defense(draw, k, fx, cy + 8, fw, 18, accent)
-                fx += fw + 6
+            base_w = {"soldier": 26, "jet": 82, "tank": 82, "missile": 26,
+                      "shahed": 82, "helmet": 34, "rifle": 34}
+            gap = 6
+            zone_x0 = cx + 36 + draw.textlength(region, font=f_reg) + 6
+            zone_x1 = cx + w - 37
+            avail = zone_x1 - zone_x0
+            natural = sum(base_w[k] for k in figs) + gap * (len(figs) - 1)
+            scale = avail / natural if natural else 1.0
+            widths = [max(12, int(base_w[k] * scale)) for k in figs]
+            total = sum(widths) + gap * (len(figs) - 1)
+            while total > avail and max(widths) > 12:
+                i = widths.index(max(widths))
+                widths[i] -= 1
+                total -= 1
+            fx = zone_x1 - total
+            # figures in a darker shade of the accent so they stand out
+            # from the card's accent top strip instead of blending into it
+            dark = tuple(max(0, int(c * 0.55)) for c in accent)
+            for k, fw in zip(figs, widths):
+                draw_defense(draw, k, fx, cy + 3, fw, 23, dark)
+                fx += fw + gap
         # headline, up to 2 lines
         lines = wrap_text(draw, headline, f_tit, w - 12)[:2]
         ty = cy + 27
