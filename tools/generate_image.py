@@ -684,16 +684,15 @@ def build():
         draw.text((cx + 36, cy + 9), region, font=f_reg, fill=accent)
         # icon, top right
         draw_icon(draw, icon, cx + w - 32, cy + 7, 24, accent)
-        # defense figures at a middle size in the free top band between the
-        # region label and the icon: base widths are the target sizes
-        # (big figures ~65 px, about 1.25x the first small version and
-        # clearly below the oversized ~85 px version), scaled down only
-        # enough to fit the band, so the group fills most of the band
-        # without crowding it
+        # defense figures at a small, neat size in the free top band
+        # between the region label and the icon: base widths are the
+        # target sizes (big figures ~55 px, just above the first small
+        # version's ~52 px and clearly below the ~65 px version the user
+        # found too big), scaled down only enough to fit the band
         figs = DEFENSE.get(headline, [])
         if figs:
-            base_w = {"soldier": 32, "jet": 65, "tank": 65, "missile": 32,
-                      "shahed": 65, "helmet": 42, "rifle": 42}
+            base_w = {"soldier": 26, "jet": 55, "tank": 55, "missile": 26,
+                      "shahed": 55, "helmet": 34, "rifle": 34}
             gap = 6
             zone_x0 = cx + 36 + draw.textlength(region, font=f_reg) + 6
             zone_x1 = cx + w - 37
@@ -711,7 +710,7 @@ def build():
             # from the card's accent top strip instead of blending into it
             dark = tuple(max(0, int(c * 0.55)) for c in accent)
             for k, fw in zip(figs, widths):
-                draw_defense(draw, k, fx, cy + 3, fw, 23, dark)
+                draw_defense(draw, k, fx, cy + 5, fw, 19, dark)
                 fx += fw + gap
         # headline, up to 2 lines
         lines = wrap_text(draw, headline, f_tit, w - 12)[:2]
