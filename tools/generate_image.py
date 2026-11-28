@@ -436,9 +436,9 @@ def draw_defense(draw, kind, x, y, w, h, color):
         mx = x + w // 2
         draw.polygon([(mx, y), (mx - 6, y + 6), (mx + 6, y + 6)], fill=color)
         draw.rectangle([mx - 6, y + 6, mx + 6, y + h - 6], fill=color)
-        draw.polygon([(mx - 6, y + h - 6), (mx - 11, y + h - 2),
+        draw.polygon([(mx - 6, y + h - 6), (mx - 10, y + h - 2),
                       (mx - 6, y + h - 2)], fill=color)
-        draw.polygon([(mx + 6, y + h - 6), (mx + 11, y + h - 2),
+        draw.polygon([(mx + 6, y + h - 6), (mx + 10, y + h - 2),
                       (mx + 6, y + h - 2)], fill=color)
         draw.polygon([(mx - 3, y + h - 2), (mx + 3, y + h - 2), (mx, y + h)],
                      fill=(255, 160, 40))
@@ -453,7 +453,7 @@ def draw_defense(draw, kind, x, y, w, h, color):
         draw.pieslice([x + 1, y + 1, x + w - 1, y + h - 5], 180, 360,
                       fill=color)
         draw.line([(x, y + h - 5), (x + w, y + h - 5)], fill=color, width=3)
-        draw.line([(x + w // 2, y + 1), (x + w // 2, y - 1)], fill=color,
+        draw.line([(x + w // 2, y + 2), (x + w // 2, y + 5)], fill=color,
                   width=2)
 
 
@@ -710,8 +710,10 @@ def build():
             # figures in a darker shade of the accent so they stand out
             # from the card's accent top strip instead of blending into it
             dark = tuple(max(0, int(c * 0.55)) for c in accent)
+            # figures sit 5 px below the accent top strip (strip ends at
+            # cy+5) so no figure ever touches the strip or the top border
             for k, fw in zip(figs, widths):
-                draw_defense(draw, k, fx, cy + 5, fw, 14, dark)
+                draw_defense(draw, k, fx, cy + 10, fw, 14, dark)
                 fx += fw + gap
         # headline, up to 2 lines
         lines = wrap_text(draw, headline, f_tit, w - 12)[:2]
