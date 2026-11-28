@@ -390,8 +390,10 @@ def draw_icon(draw, kind, x, y, s, color):
 
 
 def draw_defense(draw, kind, x, y, w, h, color):
-    """Large military silhouette inside a w x h box at (x, y). All
-    dimensions scale with the box so the figures read at bigger sizes."""
+    """Medium military silhouette inside a w x h box at (x, y). All
+    dimensions scale with the box so the figures read at a middle size:
+    clearly larger than the first small version, smaller than the
+    oversized one that filled the whole band."""
     if kind == "soldier":
         # helmet, torso, rifle — helmet height scales with the box
         hh = max(7, h // 2)
@@ -535,7 +537,7 @@ CARDS = [
 ]
 
 # defense figures per story card (headline -> figure kinds, drawn in the
-# free top band next to the card's icon, sized to fill the band)
+# free top band next to the card's icon, at a middle size)
 DEFENSE = {
     "Ukraine Under Drone Swarm": ["soldier", "shahed"],
     "US Air Force Cloud Breached": ["jet", "soldier"],
@@ -682,18 +684,22 @@ def build():
         draw.text((cx + 36, cy + 9), region, font=f_reg, fill=accent)
         # icon, top right
         draw_icon(draw, icon, cx + w - 32, cy + 7, 24, accent)
-        # defense figures fill the whole free top band between the region
-        # label and the icon: sized to the band, so no empty patch remains
+        # defense figures at a middle size in the free top band between the
+        # region label and the icon: base widths are the target sizes
+        # (big figures ~65 px, about 1.25x the first small version and
+        # clearly below the oversized ~85 px version), scaled down only
+        # enough to fit the band, so the group fills most of the band
+        # without crowding it
         figs = DEFENSE.get(headline, [])
         if figs:
-            base_w = {"soldier": 26, "jet": 82, "tank": 82, "missile": 26,
-                      "shahed": 82, "helmet": 34, "rifle": 34}
+            base_w = {"soldier": 32, "jet": 65, "tank": 65, "missile": 32,
+                      "shahed": 65, "helmet": 42, "rifle": 42}
             gap = 6
             zone_x0 = cx + 36 + draw.textlength(region, font=f_reg) + 6
             zone_x1 = cx + w - 37
             avail = zone_x1 - zone_x0
             natural = sum(base_w[k] for k in figs) + gap * (len(figs) - 1)
-            scale = avail / natural if natural else 1.0
+            scale = min(1.0, 0.85 * avail / natural) if natural else 1.0
             widths = [max(12, int(base_w[k] * scale)) for k in figs]
             total = sum(widths) + gap * (len(figs) - 1)
             while total > avail and max(widths) > 12:
