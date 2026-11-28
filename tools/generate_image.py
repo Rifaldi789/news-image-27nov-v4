@@ -390,10 +390,10 @@ def draw_icon(draw, kind, x, y, s, color):
 
 
 def draw_defense(draw, kind, x, y, w, h, color):
-    """Medium military silhouette inside a w x h box at (x, y). All
-    dimensions scale with the box so the figures read at a middle size:
-    clearly larger than the first small version, smaller than the
-    oversized one that filled the whole band."""
+    """Small military silhouette inside a w x h box at (x, y). All
+    dimensions scale with the box so the figures read as small accents,
+    roughly the size of the cards' other vector icons — clearly below
+    the ~55 px version the user found too big."""
     if kind == "soldier":
         # helmet, torso, rifle — helmet height scales with the box
         hh = max(7, h // 2)
@@ -684,15 +684,16 @@ def build():
         draw.text((cx + 36, cy + 9), region, font=f_reg, fill=accent)
         # icon, top right
         draw_icon(draw, icon, cx + w - 32, cy + 7, 24, accent)
-        # defense figures at a small, neat size in the free top band
+        # defense figures as small accents in the free top band
         # between the region label and the icon: base widths are the
-        # target sizes (big figures ~55 px, just above the first small
-        # version's ~52 px and clearly below the ~65 px version the user
-        # found too big), scaled down only enough to fit the band
+        # target sizes (big figures ~40 px, about the size of the
+        # cards' other vector icons, and clearly below the ~55 px
+        # version the user found too big), scaled down only enough
+        # to fit the band
         figs = DEFENSE.get(headline, [])
         if figs:
-            base_w = {"soldier": 26, "jet": 55, "tank": 55, "missile": 26,
-                      "shahed": 55, "helmet": 34, "rifle": 34}
+            base_w = {"soldier": 20, "jet": 40, "tank": 40, "missile": 20,
+                      "shahed": 40, "helmet": 28, "rifle": 28}
             gap = 6
             zone_x0 = cx + 36 + draw.textlength(region, font=f_reg) + 6
             zone_x1 = cx + w - 37
@@ -710,7 +711,7 @@ def build():
             # from the card's accent top strip instead of blending into it
             dark = tuple(max(0, int(c * 0.55)) for c in accent)
             for k, fw in zip(figs, widths):
-                draw_defense(draw, k, fx, cy + 5, fw, 19, dark)
+                draw_defense(draw, k, fx, cy + 5, fw, 14, dark)
                 fx += fw + gap
         # headline, up to 2 lines
         lines = wrap_text(draw, headline, f_tit, w - 12)[:2]
