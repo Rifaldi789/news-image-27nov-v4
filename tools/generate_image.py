@@ -389,6 +389,59 @@ def draw_icon(draw, kind, x, y, s, color):
         draw.ellipse([x + 4, y + 4, x + s - 4, y + s - 4], outline=color, width=2)
 
 
+def draw_defense(draw, kind, x, y, w, h, color):
+    """Small military silhouette inside a w x h box at (x, y)."""
+    if kind == "soldier":
+        # helmet, torso, rifle
+        draw.ellipse([x + 2, y, x + w - 2, y + 6], fill=color)
+        draw.line([(x + 1, y + 6), (x + w - 1, y + 6)], fill=color, width=2)
+        draw.polygon([(x + 3, y + 7), (x + w - 3, y + 7), (x + w - 1, y + h),
+                      (x + 1, y + h)], fill=color)
+        draw.line([(x + w - 4, y + 5), (x + w - 1, y + h - 1)], fill=color, width=2)
+    elif kind == "jet":
+        # delta-wing fighter flying right
+        my = y + h // 2
+        draw.polygon([(x + 2, my), (x + w - 14, my - 3), (x + w - 2, my),
+                      (x + w - 14, my + 3)], fill=color)
+        draw.polygon([(x + w // 2 - 6, my - 1), (x + w // 2 + 2, y + 1),
+                      (x + w // 2 + 8, my - 1)], fill=color)
+        draw.polygon([(x + w // 2 - 6, my + 1), (x + w // 2 + 2, y + h - 1),
+                      (x + w // 2 + 8, my + 1)], fill=color)
+        draw.polygon([(x + 4, my - 1), (x + 10, y + 3), (x + 12, my - 1)],
+                     fill=color)
+    elif kind == "tank":
+        # hull, turret, barrel, tracks
+        draw.rectangle([x + 2, y + h - 4, x + w - 2, y + h], fill=color)
+        draw.rectangle([x + 4, y + h - 9, x + w - 6, y + h - 3], fill=color)
+        draw.rectangle([x + w // 2 - 6, y + h - 14, x + w // 2 + 8, y + h - 8],
+                       fill=color)
+        draw.line([(x + w // 2 + 8, y + h - 11), (x + w - 1, y + h - 12)],
+                  fill=color, width=2)
+        for wx in range(x + 6, x + w - 4, 8):
+            draw.ellipse([wx, y + h - 3, wx + 3, y + h], fill=(30, 30, 30))
+    elif kind == "missile":
+        # vertical rocket with fins and flame
+        mx = x + w // 2
+        draw.polygon([(mx, y), (mx - 4, y + 5), (mx + 4, y + 5)], fill=color)
+        draw.rectangle([mx - 4, y + 5, mx + 4, y + h - 5], fill=color)
+        draw.polygon([(mx - 4, y + h - 5), (mx - 8, y + h - 2),
+                      (mx - 4, y + h - 2)], fill=color)
+        draw.polygon([(mx + 4, y + h - 5), (mx + 8, y + h - 2),
+                      (mx + 4, y + h - 2)], fill=color)
+        draw.polygon([(mx - 2, y + h - 2), (mx + 2, y + h - 2), (mx, y + h)],
+                     fill=(255, 160, 40))
+    elif kind == "shahed":
+        # delta-wing flying wing, nose right
+        my = y + h // 2
+        draw.polygon([(x + w - 2, my), (x + 2, y + 1), (x + 10, my),
+                      (x + 2, y + h - 1)], fill=color)
+        draw.line([(x + 12, my - 4), (x + 12, my + 4)], fill=color, width=2)
+    elif kind == "helmet":
+        draw.arc([x + 1, y + 2, x + w - 1, y + h - 4], 180, 360, fill=color, width=3)
+        draw.line([(x, y + h - 4), (x + w, y + h - 4)], fill=color, width=2)
+        draw.line([(x + w // 2, y + 2), (x + w // 2, y)], fill=color, width=2)
+
+
 def draw_globe(draw, cx, cy, r):
     """A shaded 3D globe: layered blues, highlight, meridians."""
     for i in range(r, 0, -1):
@@ -467,6 +520,20 @@ CARDS = [
     ("MARKETS", "us", "chart", "Wall St's Best Week in 19 Months",
      "Wall Street capped its best week in 19 months."),
 ]
+
+# defense figures per story card (headline -> figure kinds, drawn in the
+# free top band next to the card's icon)
+DEFENSE = {
+    "Ukraine Under Drone Swarm": ["soldier", "shahed"],
+    "US Air Force Cloud Breached": ["jet"],
+    "UK Reservists on Combat Alert": ["soldier", "tank"],
+    "Turkey Ratifies Mecca Pact": ["jet"],
+    "Kim Vows More Nuclear Arms": ["soldier", "missile"],
+    "Russian Sabotage Up 16%": ["soldier", "tank"],
+    "Trump Softens NATO Wording": ["soldier", "jet"],
+    "24 States Back Ukraine Loan": ["helmet"],
+    "Estonia Air Alert": ["soldier", "jet"],
+}
 
 NUMBERS = [
     ("65/130", "NZ COALITION SEATS"),
@@ -602,6 +669,17 @@ def build():
         draw.text((cx + 36, cy + 9), region, font=f_reg, fill=accent)
         # icon, top right
         draw_icon(draw, icon, cx + w - 32, cy + 7, 24, accent)
+        # defense figures in the free top band, right-aligned before the icon
+        figs = DEFENSE.get(headline, [])
+        if figs:
+            widths = {"soldier": 16, "jet": 52, "tank": 52, "missile": 16,
+                      "shahed": 52, "helmet": 22}
+            total = sum(widths[k] for k in figs) + 6 * (len(figs) - 1)
+            fx = cx + w - 37 - total
+            for k in figs:
+                fw = widths[k]
+                draw_defense(draw, k, fx, cy + 8, fw, 18, accent)
+                fx += fw + 6
         # headline, up to 2 lines
         lines = wrap_text(draw, headline, f_tit, w - 12)[:2]
         ty = cy + 27
