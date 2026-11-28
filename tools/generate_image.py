@@ -455,6 +455,182 @@ def draw_defense(draw, kind, x, y, w, h, color):
         draw.line([(x, y + h - 5), (x + w, y + h - 5)], fill=color, width=3)
         draw.line([(x + w // 2, y + 2), (x + w // 2, y + 5)], fill=color,
                   width=2)
+    elif kind == "parliament":
+        # domed EU parliament building with columns
+        cx = x + w // 2
+        draw.pieslice([cx - 7, y, cx + 7, y + 7], 180, 360, fill=color)
+        draw.line([(x + 2, y + 7), (x + w - 2, y + 7)], fill=color, width=2)
+        for colx in (x + 4, cx - 1, x + w - 7):
+            draw.rectangle([colx, y + 8, colx + 3, y + h - 3], fill=color)
+        draw.rectangle([x + 1, y + h - 3, x + w - 1, y + h], fill=color)
+    elif kind == "tanker":
+        # oil tanker: hull, bridge, funnel, mast
+        draw.polygon([(x + 1, y + h - 6), (x + w - 2, y + h - 6),
+                      (x + w - 5, y + h - 1), (x + 4, y + h - 1)],
+                     fill=color)
+        draw.rectangle([x + w - 13, y + 3, x + w - 6, y + h - 6], fill=color)
+        draw.rectangle([x + w - 11, y + 1, x + w - 9, y + 3], fill=color)
+        draw.line([(x + 6, y + 2), (x + 6, y + h - 6)], fill=color, width=2)
+    elif kind == "mine":
+        # spiked naval mine: circle plus 8 short spikes, all inside the box
+        cx, cy = x + w // 2, y + h // 2
+        draw.ellipse([cx - 4, cy - 4, cx + 4, cy + 4], fill=color)
+        for dx, dy in ((0, -6), (0, 6), (-6, 0), (6, 0),
+                       (-4, -4), (4, -4), (-4, 4), (4, 4)):
+            draw.line([(cx, cy), (cx + dx, cy + dy)], fill=color, width=2)
+    elif kind == "burst":
+        # explosion burst: crossed spikes plus a solid centre
+        cx, cy = x + w // 2, y + h // 2
+        draw.line([(x + 1, cy), (x + w - 1, cy)], fill=color, width=3)
+        draw.line([(cx, y + 1), (cx, y + h - 1)], fill=color, width=3)
+        draw.line([(x + 2, y + 2), (x + w - 2, y + h - 2)], fill=color,
+                  width=2)
+        draw.line([(x + w - 2, y + 2), (x + 2, y + h - 2)], fill=color,
+                  width=2)
+        draw.ellipse([cx - 3, cy - 3, cx + 3, cy + 3], fill=color)
+    elif kind == "medic":
+        # aid worker / doctor: head, body, white medical cross on the chest
+        cx = x + w // 2
+        draw.ellipse([cx - 3, y, cx + 3, y + 5], fill=color)
+        draw.polygon([(cx - 6, y + h), (cx - 5, y + 6), (cx + 5, y + 6),
+                      (cx + 6, y + h)], fill=color)
+        draw.rectangle([cx - 1, y + 8, cx + 1, y + h - 2],
+                       fill=(255, 255, 255))
+        draw.rectangle([cx - 4, y + 9, cx + 4, y + 11],
+                       fill=(255, 255, 255))
+    elif kind == "ballotbox":
+        # ballot box with a slip sticking out of the slot
+        cx = x + w // 2
+        draw.polygon([(cx - 4, y + 5), (cx + 1, y + 5), (cx + 4, y),
+                      (cx - 1, y)], fill=color)
+        draw.rectangle([x + 2, y + 5, x + w - 2, y + h - 1], fill=color)
+        draw.line([(cx - 5, y + 5), (cx + 5, y + 5)], fill=(30, 30, 30),
+                  width=2)
+    elif kind == "storm":
+        # storm cloud with a lightning bolt
+        cx = x + w // 2
+        draw.ellipse([x + 1, y + 1, x + 13, y + 8], fill=color)
+        draw.ellipse([x + 9, y, x + 22, y + 9], fill=color)
+        draw.ellipse([x + 17, y + 2, x + w - 1, y + 8], fill=color)
+        draw.polygon([(cx + 3, y + 8), (cx - 1, y + h - 2),
+                      (cx + 2, y + h - 2), (cx - 1, y + 8)],
+                     fill=(255, 200, 60))
+    elif kind == "pole":
+        # leaning power pole with crossarm and drooping wires
+        draw.line([(x + 4, y + h - 1), (x + w - 7, y + 1)], fill=color,
+                  width=3)
+        draw.line([(x + w - 9, y + 5), (x + w - 2, y + 3)], fill=color,
+                  width=2)
+        draw.line([(x + 1, y + 3), (x + 7, y + 6)], fill=color, width=1)
+        draw.line([(x + w - 9, y + 5), (x + w - 2, y + 8)], fill=color,
+                  width=1)
+    elif kind == "collapse":
+        # tilted collapsed building with rubble at the base
+        cx = x + w // 2
+        draw.polygon([(x + 5, y + 1), (x + w - 5, y + 5),
+                      (x + w - 3, y + h - 4), (x + 3, y + h - 4)],
+                     fill=color)
+        draw.line([(cx, y + 3), (cx + 3, y + 8)], fill=(30, 30, 30), width=1)
+        draw.polygon([(x + 2, y + h - 3), (x + 9, y + h - 3),
+                      (x + 5, y + h - 7)], fill=color)
+        draw.polygon([(x + w - 10, y + h - 3), (x + w - 2, y + h - 3),
+                      (x + w - 6, y + h - 6)], fill=color)
+    elif kind == "dove":
+        # dove of peace: tail, body, raised wing, head, beak
+        draw.polygon([(x + 1, y + 6), (x + 9, y + 5), (x + 9, y + 9)],
+                     fill=color)
+        draw.ellipse([x + 7, y + 4, x + w - 7, y + h - 2], fill=color)
+        draw.polygon([(x + 10, y + 5), (x + w - 10, y + 1),
+                      (x + w - 8, y + 8)], fill=color)
+        draw.ellipse([x + w - 9, y + 1, x + w - 2, y + 7], fill=color)
+        draw.polygon([(x + w - 3, y + 3), (x + w - 1, y + 4),
+                      (x + w - 3, y + 5)], fill=color)
+    elif kind == "wave":
+        # three flood-water wave humps, stacked
+        for yy in (y, y + 5, y + 9):
+            draw.arc([x + 1, yy, x + w - 1, yy + 8], 180, 360, fill=color,
+                     width=2)
+    elif kind == "fueltruck":
+        # fuel tanker truck: tank, cab, window, wheels
+        draw.rounded_rectangle([x + 2, y + 2, x + w - 11, y + h - 4],
+                               radius=3, fill=color)
+        draw.rectangle([x + w - 10, y + 5, x + w - 1, y + h - 4], fill=color)
+        draw.rectangle([x + w - 9, y + 6, x + w - 5, y + 9],
+                       fill=(30, 30, 30))
+        draw.ellipse([x + 5, y + h - 4, x + 9, y + h], fill=(30, 30, 30))
+        draw.ellipse([x + w - 8, y + h - 4, x + w - 4, y + h],
+                     fill=(30, 30, 30))
+    elif kind == "flame":
+        # fuel fire: orange outer flame, pale inner flame
+        cx = x + w // 2
+        draw.polygon([(cx, y), (cx + 5, y + 7), (cx + 3, y + h - 1),
+                      (cx - 3, y + h - 1), (cx - 5, y + 7)],
+                     fill=(255, 160, 40))
+        draw.polygon([(cx, y + 4), (cx + 2, y + 9), (cx, y + h - 2),
+                      (cx - 2, y + 9)], fill=(255, 220, 120))
+    elif kind == "handshake":
+        # two clasped hands: forearms from both sides, clasp in the middle
+        cx = x + w // 2
+        draw.polygon([(x + 1, y + 9), (cx - 5, y + 3), (cx - 1, y + 7),
+                      (x + 3, y + h - 1)], fill=color)
+        draw.polygon([(x + w - 1, y + 9), (cx + 5, y + 3), (cx + 1, y + 7),
+                      (x + w - 3, y + h - 1)], fill=color)
+        draw.ellipse([cx - 5, y + 3, cx + 5, y + 10], fill=color)
+        draw.line([(cx - 3, y + 5), (cx + 3, y + 5)], fill=(30, 30, 30),
+                  width=1)
+        draw.line([(cx - 3, y + 8), (cx + 3, y + 8)], fill=(30, 30, 30),
+                  width=1)
+    elif kind == "suitcase":
+        # suitcase: body, handle arc, clasp
+        cx = x + w // 2
+        draw.rounded_rectangle([x + 3, y + 4, x + w - 3, y + h - 1],
+                               radius=2, fill=color)
+        draw.arc([cx - 5, y, cx + 5, y + 7], 180, 360, fill=color, width=2)
+        draw.rectangle([cx - 2, y + 4, cx + 2, y + 7], fill=(30, 30, 30))
+    elif kind == "tube":
+        # tube train front: rounded body, dark window, headlights
+        draw.rounded_rectangle([x + 2, y + 1, x + w - 2, y + h - 1],
+                               radius=4, fill=color)
+        draw.rectangle([x + 6, y + 4, x + w - 6, y + 8], fill=(30, 30, 30))
+        draw.line([(x + 3, y + 10), (x + w - 3, y + 10)], fill=(30, 30, 30),
+                  width=1)
+        draw.ellipse([x + 5, y + h - 4, x + 8, y + h - 1],
+                     fill=(255, 220, 120))
+        draw.ellipse([x + w - 8, y + h - 4, x + w - 5, y + h - 1],
+                     fill=(255, 220, 120))
+    elif kind == "politician":
+        # suited politician: head, torso, white tie
+        cx = x + w // 2
+        draw.ellipse([cx - 4, y, cx + 4, y + 6], fill=color)
+        draw.polygon([(x + 3, y + h), (cx - 6, y + 7), (cx + 6, y + 7),
+                      (x + w - 3, y + h)], fill=color)
+        draw.polygon([(cx - 1, y + 7), (cx + 1, y + 7), (cx, y + h - 2)],
+                     fill=(255, 255, 255))
+    elif kind == "uaflag":
+        # small Ukraine flag on a pole: blue over yellow
+        draw.line([(x + 2, y), (x + 2, y + h)], fill=color, width=2)
+        draw.rectangle([x + 4, y + 1, x + w - 1, y + 6], fill=(0, 90, 180))
+        draw.rectangle([x + 4, y + 6, x + w - 1, y + 11],
+                       fill=(255, 210, 0))
+    elif kind == "barrel":
+        # oil barrel with rim and bands
+        draw.rectangle([x + 4, y + 1, x + w - 4, y + h - 1], fill=color)
+        draw.line([(x + 4, y + 3), (x + w - 4, y + 3)], fill=(30, 30, 30),
+                  width=2)
+        draw.line([(x + 4, y + 6), (x + w - 4, y + 6)], fill=(30, 30, 30),
+                  width=1)
+        draw.line([(x + 4, y + 10), (x + w - 4, y + 10)], fill=(30, 30, 30),
+                  width=1)
+    elif kind == "pumpjack":
+        # oil pumpjack: A-frame, beam, horse head, rod, counterweight
+        cx = x + w // 2
+        draw.polygon([(x + 6, y + h), (cx - 2, y + 3), (cx + 2, y + 3),
+                      (x + w - 6, y + h)], fill=color)
+        draw.line([(x + 2, y + 4), (x + w - 2, y + 1)], fill=color, width=2)
+        draw.rectangle([x + w - 6, y, x + w - 1, y + 5], fill=color)
+        draw.line([(x + w - 4, y + 5), (x + w - 4, y + h - 2)], fill=color,
+                  width=1)
+        draw.ellipse([x + 2, y + 6, x + 7, y + 11], fill=color)
 
 
 def draw_globe(draw, cx, cy, r):
@@ -548,6 +724,21 @@ DEFENSE = {
     "Trump Softens NATO Wording": ["soldier", "jet"],
     "24 States Back Ukraine Loan": ["helmet", "rifle", "soldier"],
     "Estonia Air Alert": ["soldier", "jet"],
+    "EU Summit Deadlocks": ["parliament"],
+    "Hormuz Tanker Hit by Mines": ["tanker", "mine"],
+    "Gaza: 10 Killed in Strikes": ["soldier", "burst"],
+    "Hunger and Ebola Warnings": ["medic"],
+    "Spain Votes on Sunday": ["ballotbox"],
+    "Thanksgiving Storms Cut Power": ["storm", "pole"],
+    "Karachi Collapse: 7 Dead": ["collapse", "helmet"],
+    "South Sudan Emergency Lifted": ["dove"],
+    "Indonesia Mine Flood: 13 Dead": ["helmet", "wave"],
+    "Cairo Fuel-Truck Fire Kills 31": ["fueltruck", "flame"],
+    "Venezuela Eases Opposition Curbs": ["handshake"],
+    "UK Migration Falls to 77,000": ["suitcase"],
+    "London Tube Strike Begins": ["tube"],
+    "Macron: Don't Abandon Kyiv": ["politician", "uaflag"],
+    "Brent's First Weekly Gain": ["barrel", "pumpjack"],
 }
 
 NUMBERS = [
@@ -693,7 +884,14 @@ def build():
         figs = DEFENSE.get(headline, [])
         if figs:
             base_w = {"soldier": 20, "jet": 40, "tank": 40, "missile": 20,
-                      "shahed": 40, "helmet": 28, "rifle": 28}
+                      "shahed": 40, "helmet": 28, "rifle": 28,
+                      "parliament": 40, "tanker": 40, "mine": 20,
+                      "burst": 20, "medic": 28, "ballotbox": 28,
+                      "storm": 28, "pole": 20, "collapse": 40, "dove": 28,
+                      "wave": 28, "fueltruck": 40, "flame": 20,
+                      "handshake": 28, "suitcase": 28, "tube": 40,
+                      "politician": 28, "uaflag": 20, "barrel": 28,
+                      "pumpjack": 40}
             gap = 6
             zone_x0 = cx + 36 + draw.textlength(region, font=f_reg) + 6
             zone_x1 = cx + w - 37
